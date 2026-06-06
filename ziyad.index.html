@@ -1,0 +1,965 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أتقن البرمجة | الجمل الشرطية في Python</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0F1B2D;
+    --blue: #1A56DB;
+    --blue-mid: #2563EB;
+    --blue-light: #3B82F6;
+    --teal: #0EA5E9;
+    --cyan: #06B6D4;
+    --accent: #F59E0B;
+    --accent2: #10B981;
+    --white: #FFFFFF;
+    --gray-50: #F8FAFC;
+    --gray-100: #F1F5F9;
+    --gray-200: #E2E8F0;
+    --gray-600: #475569;
+    --gray-800: #1E293B;
+    --code-bg: #0D1117;
+    --code-green: #3FB950;
+    --code-blue: #79C0FF;
+    --code-yellow: #E3B341;
+    --code-purple: #D2A8FF;
+    --code-orange: #FFA657;
+    --radius: 16px;
+    --radius-sm: 8px;
+    --shadow: 0 4px 24px rgba(15,27,45,0.12);
+    --shadow-lg: 0 8px 40px rgba(15,27,45,0.2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'IBM Plex Sans Arabic', sans-serif;
+    background: var(--gray-50);
+    color: var(--gray-800);
+    line-height: 1.7;
+    direction: rtl;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    background: rgba(15,27,45,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(59,130,246,0.2);
+    padding: 0 2rem;
+  }
+  .nav-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+  .nav-logo {
+    font-size: 1.2rem; font-weight: 700; color: white;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 8px; }
+  .nav-links a {
+    color: rgba(255,255,255,0.8); text-decoration: none;
+    padding: 6px 14px; border-radius: 30px; font-size: 0.88rem;
+    transition: all 0.2s; font-weight: 500;
+  }
+  .nav-links a:hover, .nav-links a.active {
+    color: white; background: rgba(59,130,246,0.25);
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #0F1B2D 0%, #1a2f4e 40%, #1A56DB 100%);
+    padding: 120px 2rem 80px;
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(59,130,246,0.3) 0%, transparent 70%);
+  }
+  .hero-content { position: relative; max-width: 800px; margin: 0 auto; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.4);
+    color: var(--accent); padding: 6px 18px; border-radius: 30px;
+    font-size: 0.85rem; font-weight: 600; margin-bottom: 1.5rem;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 700;
+    color: white; line-height: 1.2; margin-bottom: 1rem;
+  }
+  .hero h1 em { color: var(--accent); font-style: normal; }
+  .hero p {
+    font-size: 1.1rem; color: rgba(255,255,255,0.75);
+    max-width: 600px; margin: 0 auto 2rem;
+  }
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: linear-gradient(135deg, var(--blue), var(--blue-light));
+    color: white; text-decoration: none; padding: 14px 32px;
+    border-radius: 50px; font-weight: 600; font-size: 1.05rem;
+    box-shadow: 0 4px 20px rgba(26,86,219,0.5); transition: all 0.3s;
+    border: none; cursor: pointer;
+  }
+  .hero-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(26,86,219,0.6); }
+  .hero-stats {
+    display: flex; gap: 2rem; justify-content: center;
+    margin-top: 3rem; flex-wrap: wrap;
+  }
+  .stat {
+    text-align: center; color: white;
+  }
+  .stat-num { font-size: 2rem; font-weight: 700; color: var(--accent); display: block; }
+  .stat-label { font-size: 0.82rem; color: rgba(255,255,255,0.6); }
+
+  /* SECTIONS */
+  section { padding: 80px 2rem; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  .section-label {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: var(--blue-light); font-weight: 600; font-size: 0.85rem;
+    letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.8rem;
+  }
+  .section-title {
+    font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 700;
+    color: var(--navy); margin-bottom: 0.8rem; line-height: 1.3;
+  }
+  .section-subtitle {
+    color: var(--gray-600); font-size: 1rem; margin-bottom: 3rem; max-width: 600px;
+  }
+
+  /* LESSON SECTION */
+  #lesson { background: white; }
+  .lesson-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 2rem; align-items: start;
+  }
+  @media (max-width: 768px) { .lesson-grid { grid-template-columns: 1fr; } }
+
+  .concept-card {
+    background: var(--navy);
+    border-radius: var(--radius); overflow: hidden;
+    box-shadow: var(--shadow-lg);
+  }
+  .concept-header {
+    background: linear-gradient(135deg, rgba(26,86,219,0.8), rgba(6,182,212,0.3));
+    padding: 1.2rem 1.5rem;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .concept-header h3 { color: white; font-size: 1rem; font-weight: 600; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.red { background: #FF5F57; }
+  .dot.yellow { background: #FFBD2E; }
+  .dot.green { background: #28C840; }
+  .code-block {
+    padding: 1.5rem; font-family: 'Fira Code', monospace;
+    font-size: 0.9rem; line-height: 1.8; background: var(--code-bg);
+  }
+  .kw { color: var(--code-purple); font-weight: 500; }
+  .num { color: var(--code-blue); }
+  .str { color: var(--code-yellow); }
+  .fn { color: var(--code-orange); }
+  .cm { color: #8B949E; font-style: italic; }
+  .out { color: var(--code-green); }
+  .code-line { display: block; }
+  .indent { display: inline-block; width: 2em; }
+  .indent2 { display: inline-block; width: 4em; }
+
+  .explanation-cards { display: flex; flex-direction: column; gap: 1rem; }
+  .exp-card {
+    border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm);
+    padding: 1.2rem 1.4rem; transition: all 0.25s; cursor: pointer;
+    background: white;
+  }
+  .exp-card:hover { border-color: var(--blue-light); box-shadow: 0 0 0 3px rgba(59,130,246,0.1); transform: translateX(-4px); }
+  .exp-card.active { border-color: var(--blue); background: #EFF6FF; }
+  .exp-card h4 {
+    font-size: 0.95rem; font-weight: 600; margin-bottom: 0.4rem;
+    display: flex; align-items: center; gap: 8px; color: var(--navy);
+  }
+  .exp-icon {
+    width: 28px; height: 28px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; flex-shrink: 0;
+  }
+  .exp-card p { font-size: 0.87rem; color: var(--gray-600); }
+
+  /* FLOWCHART */
+  .flow-wrap {
+    background: white; border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius); padding: 2rem;
+    margin-top: 2rem;
+  }
+  .flow-wrap h3 { font-size: 1rem; font-weight: 600; color: var(--navy); margin-bottom: 1.5rem; text-align: center; }
+  .flowchart {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 0; padding: 0 1rem;
+  }
+  .flow-node {
+    padding: 10px 24px; border-radius: 8px;
+    font-size: 0.85rem; font-weight: 600; text-align: center;
+    min-width: 160px; direction: rtl;
+  }
+  .flow-start { background: var(--navy); color: white; border-radius: 50px; }
+  .flow-diamond {
+    background: linear-gradient(135deg, #EFF6FF, #DBEAFE);
+    border: 2px solid var(--blue); color: var(--navy);
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    padding: 20px 30px; min-width: 200px;
+  }
+  .flow-action { background: #F0FDF4; border: 2px solid var(--accent2); color: #065F46; }
+  .flow-action2 { background: #FFF7ED; border: 2px solid var(--accent); color: #92400E; }
+  .flow-action3 { background: #EFF6FF; border: 2px solid var(--blue-light); color: var(--navy); }
+  .flow-end { background: var(--gray-800); color: white; border-radius: 50px; }
+  .flow-arrow {
+    font-size: 1.2rem; color: var(--blue-light); margin: 4px 0;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .flow-branches {
+    display: flex; gap: 3rem; align-items: flex-start; position: relative;
+  }
+  .flow-branch { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .branch-label {
+    font-size: 0.75rem; font-weight: 700; padding: 2px 10px;
+    border-radius: 4px; margin-bottom: 4px;
+  }
+  .yes { background: #D1FAE5; color: #065F46; }
+  .no { background: #FEE2E2; color: #991B1B; }
+
+  /* PRACTICE */
+  #practice { background: var(--gray-50); }
+  .exercises { display: flex; flex-direction: column; gap: 2rem; }
+  .exercise-card {
+    background: white; border-radius: var(--radius);
+    border: 1.5px solid var(--gray-200); overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .ex-header {
+    padding: 1.2rem 1.5rem;
+    background: linear-gradient(135deg, var(--navy), #1a2f4e);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .ex-header h3 { color: white; font-size: 0.95rem; font-weight: 600; }
+  .ex-badge {
+    background: rgba(245,158,11,0.25); color: var(--accent);
+    font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 20px;
+  }
+  .ex-body { padding: 1.5rem; }
+  .ex-question { 
+    font-size: 0.95rem; color: var(--navy); margin-bottom: 1.2rem; 
+    font-weight: 500; background: #EFF6FF; padding: 12px 14px; border-radius: 8px;
+    border-right: 3px solid var(--blue-light);
+  }
+  .code-input {
+    width: 100%; background: var(--code-bg); color: #E6EDF3;
+    border: 1.5px solid rgba(255,255,255,0.1); border-radius: 8px;
+    padding: 14px; font-family: 'Fira Code', monospace; font-size: 0.88rem;
+    resize: vertical; min-height: 120px; line-height: 1.7;
+    direction: ltr; text-align: left;
+  }
+  .code-input:focus { outline: none; border-color: var(--blue-light); }
+  .ex-actions {
+    display: flex; gap: 10px; margin-top: 1rem; flex-wrap: wrap;
+  }
+  .btn {
+    padding: 9px 20px; border-radius: 8px; font-size: 0.88rem;
+    font-weight: 600; cursor: pointer; border: none; transition: all 0.2s;
+    font-family: 'IBM Plex Sans Arabic', sans-serif;
+  }
+  .btn-primary { background: var(--blue); color: white; }
+  .btn-primary:hover { background: #1244b5; transform: translateY(-1px); }
+  .btn-hint { background: #FFF7ED; color: #92400E; border: 1.5px solid #FED7AA; }
+  .btn-hint:hover { background: #FFEDD5; }
+  .btn-reset { background: var(--gray-100); color: var(--gray-600); }
+  .feedback-box {
+    display: none; margin-top: 1rem; padding: 14px; border-radius: 8px;
+    font-size: 0.88rem; font-weight: 500;
+  }
+  .feedback-box.success { background: #D1FAE5; color: #065F46; border: 1.5px solid #6EE7B7; display: block; }
+  .feedback-box.error { background: #FEE2E2; color: #991B1B; border: 1.5px solid #FCA5A5; display: block; }
+  .feedback-box.hint { background: #FFF7ED; color: #92400E; border: 1.5px solid #FED7AA; display: block; }
+
+  /* QUIZ */
+  #quiz { background: white; }
+  .quiz-card {
+    background: white; border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius); overflow: hidden; max-width: 720px; margin: 0 auto;
+    box-shadow: var(--shadow-lg);
+  }
+  .quiz-progress {
+    height: 5px; background: var(--gray-200);
+  }
+  .quiz-bar {
+    height: 100%; background: linear-gradient(90deg, var(--blue), var(--teal));
+    transition: width 0.5s ease; border-radius: 5px;
+  }
+  .quiz-inner { padding: 2rem; }
+  .quiz-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 1.5rem;
+  }
+  .quiz-num { 
+    background: #EFF6FF; color: var(--blue); 
+    font-size: 0.82rem; font-weight: 700; padding: 4px 12px; border-radius: 20px;
+  }
+  .quiz-score-track { color: var(--gray-600); font-size: 0.85rem; }
+  .quiz-question { font-size: 1.05rem; font-weight: 600; color: var(--navy); margin-bottom: 1.5rem; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-option {
+    padding: 12px 16px; border-radius: 8px; cursor: pointer;
+    border: 1.5px solid var(--gray-200); transition: all 0.2s;
+    font-size: 0.92rem; color: var(--gray-800); font-family: 'IBM Plex Sans Arabic', sans-serif;
+  }
+  .quiz-option:hover { border-color: var(--blue-light); background: #EFF6FF; }
+  .quiz-option.correct { background: #D1FAE5; border-color: var(--accent2); color: #065F46; }
+  .quiz-option.wrong { background: #FEE2E2; border-color: #FCA5A5; color: #991B1B; }
+  .quiz-feedback {
+    margin-top: 1.2rem; padding: 12px 14px; border-radius: 8px;
+    font-size: 0.88rem; font-weight: 500; display: none;
+  }
+  .quiz-next-btn {
+    display: none; margin-top: 1.2rem; width: 100%;
+    padding: 12px; border-radius: 8px; font-size: 0.95rem;
+    font-weight: 600; cursor: pointer; border: none;
+    background: linear-gradient(135deg, var(--blue), var(--blue-light));
+    color: white; transition: all 0.3s; font-family: 'IBM Plex Sans Arabic', sans-serif;
+  }
+  .quiz-next-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 15px rgba(26,86,219,0.4); }
+
+  /* RESULT */
+  #result { background: linear-gradient(135deg, var(--navy) 0%, #1a2f4e 100%); }
+  .result-card {
+    background: rgba(255,255,255,0.05); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius); padding: 3rem 2rem; max-width: 600px;
+    margin: 0 auto; text-align: center; display: none;
+  }
+  .result-card.show { display: block; }
+  .result-emoji { font-size: 4rem; display: block; margin-bottom: 1rem; }
+  .result-title { color: white; font-size: 1.8rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .result-score {
+    font-size: 3.5rem; font-weight: 700; color: var(--accent);
+    display: block; margin: 1rem 0;
+  }
+  .result-msg { color: rgba(255,255,255,0.7); font-size: 1rem; margin-bottom: 2rem; }
+  .result-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-retry {
+    background: rgba(255,255,255,0.1); color: white;
+    border: 1.5px solid rgba(255,255,255,0.3);
+    padding: 10px 22px; border-radius: 8px; cursor: pointer;
+    font-size: 0.9rem; font-weight: 600; font-family: 'IBM Plex Sans Arabic', sans-serif;
+    transition: all 0.2s;
+  }
+  .btn-retry:hover { background: rgba(255,255,255,0.2); }
+  .btn-cert {
+    background: linear-gradient(135deg, var(--accent), #D97706);
+    color: white; padding: 10px 22px; border-radius: 8px; cursor: pointer;
+    font-size: 0.9rem; font-weight: 600; border: none;
+    font-family: 'IBM Plex Sans Arabic', sans-serif; transition: all 0.2s;
+  }
+  .btn-cert:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(245,158,11,0.4); }
+
+  /* CERTIFICATE */
+  #cert-modal {
+    display: none; position: fixed; inset: 0; z-index: 999;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(5px);
+    align-items: center; justify-content: center; padding: 2rem;
+  }
+  #cert-modal.open { display: flex; }
+  .cert-box {
+    background: white; border-radius: 20px; max-width: 640px; width: 100%;
+    padding: 3rem; text-align: center; position: relative;
+    border: 3px solid #F59E0B;
+  }
+  .cert-close {
+    position: absolute; top: 16px; left: 16px;
+    background: var(--gray-100); border: none; border-radius: 50%;
+    width: 36px; height: 36px; cursor: pointer; font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cert-seal { font-size: 3.5rem; margin-bottom: 0.5rem; display: block; }
+  .cert-title { font-size: 0.85rem; color: var(--gray-600); letter-spacing: 0.1em; margin-bottom: 0.5rem; }
+  .cert-main { font-size: 1.8rem; font-weight: 700; color: var(--navy); margin-bottom: 0.5rem; }
+  .cert-name { font-size: 1.5rem; color: var(--blue); font-weight: 600; margin: 0.5rem 0; padding: 8px 20px; border-bottom: 2px solid var(--accent); display: inline-block; }
+  .cert-desc { color: var(--gray-600); font-size: 0.9rem; margin: 1rem 0 1.5rem; }
+  .cert-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; border-top: 1px solid var(--gray-200); padding-top: 1rem; }
+  .cert-footer span { font-size: 0.8rem; color: var(--gray-600); }
+
+  /* FOOTER */
+  footer {
+    background: var(--navy); padding: 2rem;
+    text-align: center; color: rgba(255,255,255,0.5); font-size: 0.85rem;
+  }
+
+  /* SMOOTH SCROLL AND ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate { animation: fadeUp 0.6s ease forwards; }
+  
+  /* Objectives Cards */
+  .objectives-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.2rem; margin-bottom: 3rem;
+  }
+  .obj-card {
+    background: white; border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-sm); padding: 1.2rem;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+    transition: all 0.25s;
+  }
+  .obj-card:hover { border-color: var(--blue-light); transform: translateY(-3px); box-shadow: var(--shadow); }
+  .obj-icon { font-size: 1.6rem; }
+  .obj-card h4 { font-size: 0.88rem; font-weight: 600; color: var(--navy); }
+  .obj-card p { font-size: 0.8rem; color: var(--gray-600); }
+
+  code {
+    background: #EFF6FF; color: var(--blue); 
+    padding: 2px 6px; border-radius: 4px;
+    font-family: 'Fira Code', monospace; font-size: 0.85em;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">🐍 <span>أتقن</span> البرمجة</div>
+    <div class="nav-links">
+      <a href="#home" class="active">الرئيسية</a>
+      <a href="#lesson">الدرس</a>
+      <a href="#practice">التدريب</a>
+      <a href="#quiz">الاختبار</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO / HOME -->
+<section id="home" class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">🎓 مساق تعليمي تفاعلي</div>
+    <h1>تعلّم <em>الجمل الشرطية</em><br>في Python بثقة</h1>
+    <p>موقع تعليمي مصمم خصيصاً لطلاب المرحلة المتوسطة لفهم وتطبيق الجمل الشرطية خطوة بخطوة</p>
+    <a href="#lesson" class="hero-cta">ابدأ رحلتك التعليمية ←</a>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num">4</span><span class="stat-label">صفحات تعليمية</span></div>
+      <div class="stat"><span class="stat-num">3</span><span class="stat-label">تمارين تفاعلية</span></div>
+      <div class="stat"><span class="stat-num">5</span><span class="stat-label">أسئلة تقييم</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- LESSON -->
+<section id="lesson">
+  <div class="container">
+    <span class="section-label">📚 الدرس التعليمي</span>
+    <h2 class="section-title">ما هي الجملة الشرطية؟</h2>
+    <p class="section-subtitle">الجمل الشرطية تسمح للبرنامج باتخاذ قرارات بناءً على شروط محددة — تماماً مثلما نتخذ قرارات في حياتنا اليومية</p>
+    
+    <!-- Objectives -->
+    <div class="objectives-grid">
+      <div class="obj-card">
+        <span class="obj-icon">🎯</span>
+        <h4>فهم المفهوم</h4>
+        <p>ما هي الجملة الشرطية ولماذا نستخدمها</p>
+      </div>
+      <div class="obj-card">
+        <span class="obj-icon">✍️</span>
+        <h4>كتابة الكود</h4>
+        <p>كتابة <code>if / elif / else</code> بشكل صحيح</p>
+      </div>
+      <div class="obj-card">
+        <span class="obj-icon">🔄</span>
+        <h4>تدفق البرنامج</h4>
+        <p>فهم كيف تتحكم الشروط في مسار البرنامج</p>
+      </div>
+      <div class="obj-card">
+        <span class="obj-icon">🛠️</span>
+        <h4>التطبيق العملي</h4>
+        <p>استخدامها لحل مسائل برمجية حقيقية</p>
+      </div>
+    </div>
+
+    <div class="lesson-grid">
+      <!-- CODE EXAMPLE -->
+      <div>
+        <div class="concept-card">
+          <div class="concept-header">
+            <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
+            <h3>مثال: درجة الطالب</h3>
+          </div>
+          <div class="code-block">
+            <span class="code-line"><span class="cm"># نحدد درجة الطالب</span></span>
+            <span class="code-line"><span class="fn">درجة</span> = <span class="num">75</span></span>
+            <span class="code-line"></span>
+            <span class="code-line"><span class="kw">if</span> درجة >= <span class="num">90</span>:</span>
+            <span class="code-line"><span class="indent"></span><span class="fn">print</span>(<span class="str">"ممتاز 🌟"</span>)</span>
+            <span class="code-line"></span>
+            <span class="code-line"><span class="kw">elif</span> درجة >= <span class="num">75</span>:</span>
+            <span class="code-line"><span class="indent"></span><span class="fn">print</span>(<span class="str">"جيد جداً ✅"</span>)</span>
+            <span class="code-line"></span>
+            <span class="code-line"><span class="kw">elif</span> درجة >= <span class="num">60</span>:</span>
+            <span class="code-line"><span class="indent"></span><span class="fn">print</span>(<span class="str">"جيد 👍"</span>)</span>
+            <span class="code-line"></span>
+            <span class="code-line"><span class="kw">else</span>:</span>
+            <span class="code-line"><span class="indent"></span><span class="fn">print</span>(<span class="str">"راجع الدرس 📖"</span>)</span>
+            <span class="code-line"></span>
+            <span class="code-line"><span class="cm"># الناتج:</span></span>
+            <span class="code-line"><span class="out">جيد جداً ✅</span></span>
+          </div>
+        </div>
+
+        <!-- FLOWCHART -->
+        <div class="flow-wrap">
+          <h3>🔄 مخطط تدفق القرار</h3>
+          <div class="flowchart">
+            <div class="flow-node flow-start">البداية: قيمة الدرجة</div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-node flow-diamond">درجة ≥ 90؟</div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-branches">
+              <div class="flow-branch">
+                <span class="branch-label yes">نعم ✓</span>
+                <div class="flow-node flow-action">اطبع "ممتاز"</div>
+              </div>
+              <div class="flow-branch">
+                <span class="branch-label no">لا ✗</span>
+                <div class="flow-node flow-diamond">درجة ≥ 75؟</div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-node flow-action2">اطبع "جيد جداً"</div>
+              </div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-node flow-end">النهاية</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPLANATION CARDS -->
+      <div class="explanation-cards">
+        <div class="exp-card active" onclick="selectCard(this, 'if')">
+          <h4>
+            <span class="exp-icon" style="background:#EFF6FF">🔵</span>
+            الكلمة <code>if</code> — إذا
+          </h4>
+          <p>تبدأ كل جملة شرطية بـ <code>if</code>. إذا كان الشرط صحيحاً (True) يُنفَّذ الكود داخلها، وإذا كان خاطئاً (False) يتم تجاهله والانتقال للجزء التالي.</p>
+        </div>
+        <div class="exp-card" onclick="selectCard(this, 'elif')">
+          <h4>
+            <span class="exp-icon" style="background:#FFF7ED">🟡</span>
+            الكلمة <code>elif</code> — وإلا إذا
+          </h4>
+          <p>اختصار لـ "else if". تُستخدم للتحقق من شرط إضافي عندما يكون الشرط الأول خاطئاً. يمكن استخدام أكثر من <code>elif</code> واحدة متتالية.</p>
+        </div>
+        <div class="exp-card" onclick="selectCard(this, 'else')">
+          <h4>
+            <span class="exp-icon" style="background:#F0FDF4">🟢</span>
+            الكلمة <code>else</code> — وإلا
+          </h4>
+          <p>الحالة الافتراضية التي تُنفَّذ عندما لا يتحقق أي شرط سابق. لا تحتاج إلى شرط — هي تُنفَّذ دائماً كآخر خيار. اختيارية وليست إلزامية.</p>
+        </div>
+        <div class="exp-card" onclick="selectCard(this, 'indent')">
+          <h4>
+            <span class="exp-icon" style="background:#F5F3FF">🟣</span>
+            المسافة البادئة (Indentation)
+          </h4>
+          <p>كل كود داخل جملة شرطية يجب أن يكون مزاحاً 4 مسافات أو Tab واحد. هذا إلزامي في Python وليس مجرد أسلوب — الغياب يُسبب خطأ في البرنامج!</p>
+        </div>
+        <div class="exp-card" onclick="selectCard(this, 'colon')">
+          <h4>
+            <span class="exp-icon" style="background:#FFF1F2">🔴</span>
+            النقطتان : (Colon)
+          </h4>
+          <p>كل جملة <code>if</code> و<code>elif</code> و<code>else</code> يجب أن تنتهي بنقطتين <code>:</code> قبل بدء الكود الخاص بها. نسيانها خطأ شائع جداً للمبتدئين!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRACTICE -->
+<section id="practice">
+  <div class="container">
+    <span class="section-label">🛠️ التدريب التفاعلي</span>
+    <h2 class="section-title">جرّب بنفسك</h2>
+    <p class="section-subtitle">حل هذه التمارين المتدرجة لتُرسِّخ فهمك للجمل الشرطية</p>
+
+    <div class="exercises">
+      <!-- Exercise 1 -->
+      <div class="exercise-card">
+        <div class="ex-header">
+          <h3>📝 التمرين الأول — مستوى: سهل</h3>
+          <span class="ex-badge">⭐ سهل</span>
+        </div>
+        <div class="ex-body">
+          <div class="ex-question">
+            💡 اكتب برنامجاً يتحقق من عمر المستخدم. إذا كان العمر 18 أو أكثر، اطبع "يحق لك التصويت"، وإلا اطبع "لا يحق لك التصويت بعد"
+          </div>
+          <textarea class="code-input" id="ex1" placeholder="اكتب الكود هنا...
+عمر = 20
+if ..."></textarea>
+          <div class="ex-actions">
+            <button class="btn btn-primary" onclick="checkEx1()">✓ تحقق من الإجابة</button>
+            <button class="btn btn-hint" onclick="showHint1()">💡 تلميح</button>
+            <button class="btn btn-reset" onclick="resetEx('ex1', 'fb1')">↺ إعادة</button>
+          </div>
+          <div class="feedback-box" id="fb1"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 2 -->
+      <div class="exercise-card">
+        <div class="ex-header">
+          <h3>📝 التمرين الثاني — مستوى: متوسط</h3>
+          <span class="ex-badge">⭐⭐ متوسط</span>
+        </div>
+        <div class="ex-body">
+          <div class="ex-question">
+            🌡️ اكتب برنامجاً لحالة الطقس بناءً على درجة الحرارة:<br>
+            • أكثر من 35 درجة → "حار جداً" | 25 إلى 35 → "معتدل" | أقل من 25 → "بارد"
+          </div>
+          <textarea class="code-input" id="ex2" placeholder="اكتب الكود هنا...
+حرارة = 30
+if ...
+elif ...
+else ..."></textarea>
+          <div class="ex-actions">
+            <button class="btn btn-primary" onclick="checkEx2()">✓ تحقق من الإجابة</button>
+            <button class="btn btn-hint" onclick="showHint2()">💡 تلميح</button>
+            <button class="btn btn-reset" onclick="resetEx('ex2', 'fb2')">↺ إعادة</button>
+          </div>
+          <div class="feedback-box" id="fb2"></div>
+        </div>
+      </div>
+
+      <!-- Exercise 3 -->
+      <div class="exercise-card">
+        <div class="ex-header">
+          <h3>📝 التمرين الثالث — مستوى: متقدم</h3>
+          <span class="ex-badge">⭐⭐⭐ متقدم</span>
+        </div>
+        <div class="ex-body">
+          <div class="ex-question">
+            🧮 اكتب برنامجاً لحساب تصنيف الطالب بناءً على درجته:<br>
+            • 90-100 → "ممتاز" | 75-89 → "جيد جداً" | 60-74 → "جيد" | 50-59 → "مقبول" | أقل من 50 → "راسب"
+          </div>
+          <textarea class="code-input" id="ex3" placeholder="اكتب الكود هنا...
+درجة = 82
+if ..."></textarea>
+          <div class="ex-actions">
+            <button class="btn btn-primary" onclick="checkEx3()">✓ تحقق من الإجابة</button>
+            <button class="btn btn-hint" onclick="showHint3()">💡 تلميح</button>
+            <button class="btn btn-reset" onclick="resetEx('ex3', 'fb3')">↺ إعادة</button>
+          </div>
+          <div class="feedback-box" id="fb3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz">
+  <div class="container">
+    <span class="section-label">🏆 التقييم الختامي</span>
+    <h2 class="section-title">اختبر معلوماتك</h2>
+    <p class="section-subtitle">أجب على الأسئلة التالية لتحصل على شهادة إتمام. تحتاج 70% أو أكثر للنجاح</p>
+
+    <div class="quiz-card" id="quiz-container">
+      <div class="quiz-progress">
+        <div class="quiz-bar" id="quiz-bar" style="width: 0%"></div>
+      </div>
+      <div class="quiz-inner">
+        <div class="quiz-meta">
+          <span class="quiz-num" id="q-num">السؤال 1 من 5</span>
+          <span class="quiz-score-track" id="score-track">النقاط: 0/0</span>
+        </div>
+        <p class="quiz-question" id="q-text"></p>
+        <div class="quiz-options" id="q-options"></div>
+        <div class="quiz-feedback" id="q-feedback"></div>
+        <button class="quiz-next-btn" id="next-btn" onclick="nextQuestion()">التالي ←</button>
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div class="result-card" id="result-card">
+      <span class="result-emoji" id="res-emoji">🎉</span>
+      <h3 class="result-title" id="res-title">أحسنت!</h3>
+      <span class="result-score" id="res-score">4/5</span>
+      <p class="result-msg" id="res-msg">لقد اجتزت الاختبار بنجاح!</p>
+      <div class="result-actions">
+        <button class="btn-retry" onclick="restartQuiz()">↺ إعادة الاختبار</button>
+        <button class="btn-cert" id="cert-btn" onclick="openCert()" style="display:none">🏅 احصل على شهادتك</button>
+        <a href="#lesson" class="btn-retry" style="text-decoration:none">📚 مراجعة الدرس</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Certificate Modal -->
+<div id="cert-modal">
+  <div class="cert-box">
+    <button class="cert-close" onclick="closeCert()">✕</button>
+    <span class="cert-seal">🏅</span>
+    <p class="cert-title">شهادة إتمام — موقع أتقن البرمجة</p>
+    <h2 class="cert-main">أُكمل بنجاح درس</h2>
+    <p style="color:var(--blue); font-size:1.1rem; font-weight:600; margin: 0.5rem 0;">الجمل الشرطية في Python</p>
+    <span class="cert-name">الطالب المتميز</span>
+    <p class="cert-desc">أتقن هذا الطالب مفاهيم الجمل الشرطية، وتمكّن من كتابة if / elif / else واجتاز الاختبار بنجاح</p>
+    <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap">
+      <div style="text-align:center">
+        <div style="font-size:1.5rem">⭐</div>
+        <div style="font-size:0.8rem; color:var(--gray-600)">درجة ممتازة</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:1.5rem">🐍</div>
+        <div style="font-size:0.8rem; color:var(--gray-600)">Python مبتدئ</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:1.5rem">🎯</div>
+        <div style="font-size:0.8rem; color:var(--gray-600)">هدف محقق</div>
+      </div>
+    </div>
+    <div class="cert-footer">
+      <span>موقع: أتقن البرمجة</span>
+      <span id="cert-date"></span>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>🐍 موقع أتقن البرمجة — تعليم الجمل الشرطية في Python | التكليف 4 — الإنترنت والتعليم</p>
+  <p style="margin-top:0.4rem; font-size:0.78rem;">تم بناء هذا الموقع باتباع سيناريو التكليف 3 خطوة بخطوة</p>
+</footer>
+
+<script>
+// NAV SCROLL HIGHLIGHT
+window.addEventListener('scroll', () => {
+  const sections = document.querySelectorAll('section[id]');
+  const links = document.querySelectorAll('.nav-links a');
+  let current = '';
+  sections.forEach(sec => {
+    if (window.scrollY >= sec.offsetTop - 100) current = sec.id;
+  });
+  links.forEach(a => {
+    a.classList.remove('active');
+    if (a.getAttribute('href') === '#' + current) a.classList.add('active');
+  });
+});
+
+// LESSON CARDS
+function selectCard(el, type) {
+  document.querySelectorAll('.exp-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// EXERCISE LOGIC
+function showFeedback(id, msg, type) {
+  const fb = document.getElementById(id);
+  fb.className = 'feedback-box ' + type;
+  fb.innerHTML = msg;
+}
+
+function checkEx1() {
+  const code = document.getElementById('ex1').value.trim();
+  if (code.includes('if') && code.includes('else') && 
+      (code.includes('18') || code.includes('>= 18')) &&
+      (code.includes('يحق') || code.includes('voting') || code.includes('تصويت'))) {
+    showFeedback('fb1', '✅ ممتاز! إجابتك صحيحة. استخدمت if/else بشكل صحيح للتحقق من العمر!', 'success');
+  } else if (code.includes('if') && code.includes('18')) {
+    showFeedback('fb1', '⚠️ قريب! تذكر إضافة else لحالة العمر أقل من 18، وتأكد من كتابة النقطتين : بعد الشرط', 'error');
+  } else {
+    showFeedback('fb1', '❌ حاول مرة أخرى. تلميح: ابدأ بـ if ثم الشرط، لا تنسَ النقطتين : والمسافة البادئة', 'error');
+  }
+}
+
+function showHint1() {
+  showFeedback('fb1', '💡 تلميح: \nعمر = 20\nif عمر >= 18:\n    print("يحق لك التصويت")\nelse:\n    print("لا يحق لك التصويت بعد")', 'hint');
+}
+
+function checkEx2() {
+  const code = document.getElementById('ex2').value.trim();
+  if (code.includes('if') && code.includes('elif') && code.includes('else') && code.includes('35')) {
+    showFeedback('fb2', '✅ ممتاز! استخدمت if / elif / else بشكل صحيح مع الشروط المناسبة!', 'success');
+  } else if (code.includes('if') && code.includes('35')) {
+    showFeedback('fb2', '⚠️ جيد! لكنك بحاجة لاستخدام elif للشرط الثاني بدلاً من if ثانٍ', 'error');
+  } else {
+    showFeedback('fb2', '❌ حاول مرة أخرى. تحتاج if لأكثر من 35، وelif بين 25 و35، وelse للباقي', 'error');
+  }
+}
+
+function showHint2() {
+  showFeedback('fb2', '💡 تلميح:\nحرارة = 30\nif حرارة > 35:\n    print("حار جداً")\nelif حرارة >= 25:\n    print("معتدل")\nelse:\n    print("بارد")', 'hint');
+}
+
+function checkEx3() {
+  const code = document.getElementById('ex3').value.trim();
+  const hasAll = code.includes('if') && code.includes('elif') && code.includes('else') && 
+                 (code.includes('90') || code.includes('75') || code.includes('60') || code.includes('50'));
+  if (hasAll) {
+    showFeedback('fb3', '🌟 رائع جداً! حللت المسألة بشكل مثالي باستخدام if/elif/elif/elif/else!', 'success');
+  } else if (code.includes('if') && code.includes('elif')) {
+    showFeedback('fb3', '⚠️ في الاتجاه الصحيح! تأكد من تضمين جميع الحالات الخمس بالأرقام الصحيحة', 'error');
+  } else {
+    showFeedback('fb3', '❌ هذا التمرين يحتاج if واحدة + أربعة elif + else. حاول تقسيم الحالات', 'error');
+  }
+}
+
+function showHint3() {
+  showFeedback('fb3', '💡 هيكل الحل:\ndرجة = 82\nif درجة >= 90:\n    print("ممتاز")\nelif درجة >= 75:\n    print("جيد جداً")\nelif درجة >= 60:\n    print("جيد")\nelif درجة >= 50:\n    print("مقبول")\nelse:\n    print("راسب")', 'hint');
+}
+
+function resetEx(inputId, fbId) {
+  document.getElementById(inputId).value = '';
+  const fb = document.getElementById(fbId);
+  fb.className = 'feedback-box';
+  fb.innerHTML = '';
+}
+
+// QUIZ
+const questions = [
+  {
+    q: "ما هي الكلمة المفتاحية في Python لبدء الجملة الشرطية؟",
+    options: ["start", "if", "check", "condition"],
+    correct: 1,
+    feedback: "✅ صحيح! كلمة if هي بداية أي جملة شرطية في Python"
+  },
+  {
+    q: "ما الذي يجب أن يأتي في نهاية سطر if في Python؟",
+    options: ["فاصلة منقوطة ;", "قوسان ()", "نقطتان :", "لا شيء"],
+    correct: 2,
+    feedback: "✅ صحيح! النقطتان : إلزاميتان بعد كل if و elif و else"
+  },
+  {
+    q: "ماذا يعني elif في Python؟",
+    options: ["else if — وإلا إذا", "end if — نهاية الشرط", "equal if — إذا يساوي", "extra if — شرط إضافي"],
+    correct: 0,
+    feedback: "✅ صحيح! elif اختصار لـ else if وتعني 'وإلا إذا'"
+  },
+  {
+    q: "كم مسافة (Space) يجب استخدامها كـ Indentation في Python؟",
+    options: ["2 مسافات", "4 مسافات", "6 مسافات", "8 مسافات"],
+    correct: 1,
+    feedback: "✅ صحيح! المعيار في Python هو 4 مسافات أو Tab واحد"
+  },
+  {
+    q: "ما الذي يحدث إذا كان الشرط في if يساوي False؟",
+    options: [
+      "يتوقف البرنامج",
+      "يُنفَّذ الكود داخل if",
+      "يُتجاهل الكود داخل if وينتقل للتالي",
+      "تظهر رسالة خطأ"
+    ],
+    correct: 2,
+    feedback: "✅ صحيح! عندما يكون الشرط False، يتخطى Python الكود داخل if وينتقل لـ elif أو else"
+  }
+];
+
+let currentQ = 0, score = 0, answered = false;
+
+function loadQuestion() {
+  const q = questions[currentQ];
+  document.getElementById('q-num').textContent = `السؤال ${currentQ + 1} من ${questions.length}`;
+  document.getElementById('score-track').textContent = `النقاط: ${score}/${currentQ}`;
+  document.getElementById('quiz-bar').style.width = ((currentQ / questions.length) * 100) + '%';
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('q-feedback').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+  answered = false;
+
+  const optDiv = document.getElementById('q-options');
+  optDiv.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-option';
+    btn.textContent = opt;
+    btn.onclick = () => answerQ(i, btn);
+    optDiv.appendChild(btn);
+  });
+}
+
+function answerQ(idx, btn) {
+  if (answered) return;
+  answered = true;
+  const q = questions[currentQ];
+  const opts = document.querySelectorAll('.quiz-option');
+  opts.forEach(o => o.style.pointerEvents = 'none');
+
+  const fb = document.getElementById('q-feedback');
+  if (idx === q.correct) {
+    btn.classList.add('correct');
+    score++;
+    fb.style.cssText = 'display:block; background:#D1FAE5; color:#065F46; border:1.5px solid #6EE7B7; margin-top:1rem; padding:12px 14px; border-radius:8px; font-size:0.88rem; font-weight:500;';
+    fb.innerHTML = q.feedback;
+  } else {
+    btn.classList.add('wrong');
+    opts[q.correct].classList.add('correct');
+    fb.style.cssText = 'display:block; background:#FEE2E2; color:#991B1B; border:1.5px solid #FCA5A5; margin-top:1rem; padding:12px 14px; border-radius:8px; font-size:0.88rem; font-weight:500;';
+    fb.innerHTML = '❌ الإجابة الصحيحة محددة بالأخضر. ' + q.feedback.replace('✅ صحيح!', '');
+  }
+  document.getElementById('next-btn').style.display = 'block';
+  document.getElementById('next-btn').textContent = currentQ < questions.length - 1 ? 'التالي ←' : 'عرض النتيجة 🏆';
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ < questions.length) {
+    loadQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById('quiz-container').style.display = 'none';
+  const card = document.getElementById('result-card');
+  card.classList.add('show');
+  
+  const pct = Math.round((score / questions.length) * 100);
+  document.getElementById('res-score').textContent = `${score}/${questions.length}`;
+  
+  if (pct >= 70) {
+    document.getElementById('res-emoji').textContent = '🎉';
+    document.getElementById('res-title').textContent = 'أحسنت! اجتزت الاختبار';
+    document.getElementById('res-msg').textContent = `حصلت على ${pct}% — لقد أتقنت الجمل الشرطية في Python بنجاح!`;
+    document.getElementById('cert-btn').style.display = 'inline-flex';
+  } else {
+    document.getElementById('res-emoji').textContent = '📚';
+    document.getElementById('res-title').textContent = 'تحتاج مزيداً من التدريب';
+    document.getElementById('res-msg').textContent = `حصلت على ${pct}%. راجع الدرس وحاول مرة أخرى — أنت قادر!`;
+  }
+}
+
+function restartQuiz() {
+  currentQ = 0; score = 0;
+  document.getElementById('result-card').classList.remove('show');
+  document.getElementById('quiz-container').style.display = 'block';
+  document.getElementById('cert-btn').style.display = 'none';
+  loadQuestion();
+}
+
+function openCert() {
+  document.getElementById('cert-date').textContent = new Date().toLocaleDateString('ar-SA');
+  document.getElementById('cert-modal').classList.add('open');
+}
+
+function closeCert() {
+  document.getElementById('cert-modal').classList.remove('open');
+}
+
+// Init
+loadQuestion();
+</script>
+</body>
+</html>
